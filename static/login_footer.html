@@ -5,8 +5,27 @@
 2021/02/20: ダークモード（Shaddoxモード）を追加したり、ステージ（海岸・高台の階段）を追加したり、色々修正しました。<br/>
 </div>
 <div v-show="$i18n.locale != 'ja'">
-<!-- <h3>Notice</h3>
-     Today I'm doing some test to figure out the problem with streams so I'll restart the website a few times. Sorry about that. -->
+<div style="border:2px solid black; width:40em">
+  <span style="display: inline-block; width: 2em; height: 1em; background-color: yellow; vertical-align: middle;"></span> Current giko threat level: <span style="color:yellow">YELLOW</span>
+  <p>
+  <span id="countdown"></span> days until Akai / Wizard can return
+</div>
+
+<script>
+  function updateCountdown() {
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const target = new Date(2027, 5, 19); // Month is 0-indexed (5 = June)
+
+    const msPerDay = 1000 * 60 * 60 * 24;
+    const daysLeft = Math.max(0, Math.round((target - today) / msPerDay));
+
+    document.getElementById('countdown').textContent = daysLeft;
+  }
+
+  updateCountdown();
+</script>
+<a href="//world2ch.net" style="color:teal">world2ch</a>
 <h3>NOTICE</h3>
 <ul>
   <li> Persons under the age of 18 / the age of majority are not permitted to

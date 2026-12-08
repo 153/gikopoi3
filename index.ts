@@ -487,14 +487,14 @@ io.on("connection", function (socket: Socket)
                 if (msgArray[0] == "#shout" || msgArray[0] == "#spy") {		               
 	                    if (20 < 5){
                             //socket.emit("server-system-message", "failedwhisper");
-                            //log.info("Not enough mp, currently: "+user.manaPoints.toString());
-//                            userRoomEmit(user, "server-failedspell", user.id);
+ //                            //log.info("Not enough mp, currently: "+user.manaPoints.toString());
+ //                            userRoomEmit(user, "server-failedspell", user.id);
                             return;
                         }
 	                else {
                         msg = msgArray.slice(1).join(' ').substr(0, 500);
-//			user.manaPoints-=5;
-//			socket.emit("pushmana", user.manaPoints);
+ //			user.manaPoints-=5;
+ //			socket.emit("pushmana", user.manaPoints);
 			log.info("SHOUT:", user.ips, user.id, user.areaId, user.roomId, "<" + user.name + ">" + ": " + msg.replace(/[\n\r]+/g, "<br>"));
 			const allConnectedUsers = getAllUsers()
 		        for (let user in allConnectedUsers) {
@@ -508,7 +508,7 @@ io.on("connection", function (socket: Socket)
 	   // start roleplay
 		if (msgArray[0] == "#me" || msgArray[0] == "/me") {
 		    roomEmit(user.areaId, user.roomId, "server-roleplay", user.id, msgArray.slice(1).join(' '));
-//		       socket.emit("server-roleplay", user.id, msgArray.slice(1).join(' '));
+//		       socket.emit("server-roleplay", user.id, msgAheyt rray.slice(1).join(' '));
 		      return;
 		    }
 
@@ -2103,6 +2103,8 @@ app.post("/login", async (req, res) =>
 	var trip = (tripcode(userName.substr(n + 1)) || "fnkquv7jY2");
 	if (trip == "n2OWUxl8LA")
 	   trip = "BOT";
+	if (trip == "ZwTNovOMH2")
+	   trip  = "GIKOPOI」";
 	if (trip == "GAME/NOTCE")
 	   trip = "NEET";
         if (n >= 0)
@@ -2605,4 +2607,4 @@ export function retrieveStreamersByRoom(roomId: string): string[] {
   return usersStreaming;
 }
 
-registerEndpoints(app);
+// registerEndpoints(app);

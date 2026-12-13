@@ -29,6 +29,7 @@ export default
         button_logout: "Secedere",
         volume: "Sonus: ",
         enable_compression: "Amplificare: ",
+        gain: "Amplificatio: ",
         sound_effect: "Sonus",
         tts_volume: "TTS",
         label_move: "Movere",

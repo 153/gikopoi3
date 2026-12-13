@@ -997,6 +997,9 @@ button
     position: absolute;
     top: 0;
     left: 0;
+    overflow: hidden;
+    z-index: 1;
+    font-size: 16px;
         /* pointer-events set to none so that onVideoDoubleClick() isn't called
        with a niconico message as event.target instead of the correct <video> element*/
     pointer-events: none;
@@ -1009,6 +1012,8 @@ button
     animation: nico-nico-message-animation 5s linear 1;
     color: white;
     white-space: nowrap;
+    font-weight: bold;
+    text-shadow: -1px -1px 0 black, 1px -1px 0 black, -1px 1px 0 black, 1px 1px 0 black;
 }
 
 @keyframes nico-nico-message-animation {
@@ -1025,4 +1030,66 @@ button
 
 #niconico-message-template {
     display: none;
+}
+
+.numeric-value-control
+{
+    background-color: #4d4d9f;
+    color: #F3EFE0;
+    border-radius: 3px;
+    border: 1px solid #959595;
+    display: inline-block;
+    vertical-align: middle;
+}
+
+.numeric-value-control button
+{
+    padding: 0;
+    margin: 0;
+    min-width: 20px; /* min width because the number can be more than 2 digits */
+    height: 20px;
+    min-height: auto; /* reset min-height set by the ".stream-buttons button" rule */
+    font-size: 14px;
+    border-right: 1px solid gray;
+    border-top: none;
+    border-bottom: none;
+    border-left: none;
+    border-radius: 0;
+    background: none;
+    color: #F3EFE0;
+    cursor: pointer;
+    vertical-align: top;
+}
+
+/* no border on the last button */
+.numeric-value-control button:last-child
+{
+    border-right: none;
+}
+
+.numeric-value-control button.disabled {
+    color: gray;
+    opacity: 0.4;
+    pointer-events: none;
+}
+
+.numeric-value-control button.decrement
+{
+    background-image: url("../images/minus.svg");
+    background-size: 100%;
+}
+
+.numeric-value-control button.increment
+{
+    background-image: url("../images/plus.svg");
+    background-size: 100%;
+}
+
+.numeric-value-control button.value {
+    padding: 0 4px;
+}
+
+.audio-stream-controls > div + div
+{
+    margin-left: 8px;
 }

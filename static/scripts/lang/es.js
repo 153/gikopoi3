@@ -34,6 +34,7 @@ export default
         button_logout: "Cerrar sesión",
         volume: "Volumen: ",
         enable_compression: "Boost: ",
+        gain: "Ganancia: ",
         sound_effect: "Volumen",
         tts_volume: "Vol. TTS",
         label_move: "Movimiento",
@@ -80,6 +81,7 @@ export default
         // stream_form_visible_to_all_room : "",
         // stream_form_visible_only_to_specific_users: "",
         // stream_form_vtuber_mode: "",
+        stream_form_niconico_mode: "Modo Niconico",
 
         // device_selection_title: "",
         // device_selection_audio_devices: "",

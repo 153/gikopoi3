@@ -254,20 +254,26 @@
                             v-on:click="playVideo($event)"
                             v-on:dblclick="onVideoDoubleClick($event, index)"
                             v-bind:title="clientSideStreamData[index].isSeparateTab ? $t('ui.double_click_to_toggle_fullscreen') : $t('ui.double_click_to_move_to_new_tab')"
+                            v-bind:class="{'video-being-played': index == streamSlotIdInWhichIWantToStream}"
+                            v-on:loadedmetadata="adjustNiconicoMessagesFontSize"
+                            v-on:resize="adjustNiconicoMessagesFontSize"
                             autoplay muted playsinline></video>
                         <video :id="'received-video-' + index"
                             v-show="takenStreams[index] && index != streamSlotIdInWhichIWantToStream"
                             v-on:click="playVideo($event)"
                             v-on:dblclick="onVideoDoubleClick($event, index)"
                             v-bind:title="clientSideStreamData[index].isSeparateTab ? $t('ui.double_click_to_toggle_fullscreen') : $t('ui.double_click_to_move_to_new_tab')"
+                            v-bind:class="{'video-being-played': index != streamSlotIdInWhichIWantToStream}"
+                            v-on:loadedmetadata="adjustNiconicoMessagesFontSize"
+                            v-on:resize="adjustNiconicoMessagesFontSize"
                             autoplay playsinline></video>
                         <img class="vtuber-character" 
                             v-if="streamSlot.streamIsVtuberMode"
                             :src="getAvatarSpriteForUser(streamSlot.userId)"
                             v-bind:class="{'jumping': streamSlot.isJumping}" />
-			<!-- div class="nico-nico-messages-container"
-			    v-if="streamSlot.isNicoNicoMode">
-			</div -->
+                        <div class="nico-nico-messages-container"
+                             v-if="streamSlot.isNicoNicoMode">
+                        </div>
                     </div>
                     <div :id="'vu-meter-container-' + index"
                          v-show="streamSlot.isActive
@@ -310,12 +316,22 @@
                                 v-on:input="onPanChanged(index, $event)"
                                 v-on:dblclick="resetPan(index)" />
                         </div>
-                        <div class="audio-stream-controls">
-                            <label :for="'enable-compression-' + index">{{ $t("ui.enable_compression") }}</label>
-                            <input type="checkbox"
-                                :id="'enable-compression-' + index"
-                                v-model="inboundAudioProcessors[index] && inboundAudioProcessors[index].isBoostEnabled"
-                                v-on:change="onCompressionChanged(index)">
+                        <div class="audio-stream-controls" v-if="inboundAudioProcessors[index]">
+                            <div>
+                                <label :for="'enable-compression-' + index">{{ $t("ui.enable_compression") }}</label>
+                                <input type="checkbox"
+                                    :id="'enable-compression-' + index"
+                                    v-model="inboundAudioProcessors[index].isBoostEnabled"
+                                    v-on:change="onCompressionChanged(index)">
+                            </div>
+                            <div>
+                                <label>{{ $t("ui.gain") }}</label>
+                                <numeric-value-control
+                                    :min="0"
+                                    :max="40"
+                                    :default="0"
+                                    v-on:value-changed="gain => onGainChanged(index, gain)"></numeric-value-control>
+                            </div>
                         </div>
                     </div>
                     <div class="stream-buttons" v-if="!streamSlot.isActive || streamSlot.isAllowed">
@@ -548,10 +564,11 @@
                         <input type="checkbox" id="stream-form-vtuber-mode" v-model="streamIsVtuberMode"><label
                             for="stream-form-vtuber-mode">{{ $t("ui.stream_form_vtuber_mode") }}</label>
                     </div>
-                    <!-- div class='popup-item' v-if="streamMode == 'video_sound' || streamMode == 'video'">
-                        <input type="checkbox" id="stream-form-niconico-mode" v-model="isNicoNicoMode"><label
+                    <div class='popup-item' v-if="streamMode == 'video_sound' || streamMode == 'video'">
+                        <input type="checkbox" id="stream-form-niconico-mode" v-model="isNicoNicoMode"
+                            v-on:change="storeSet('isNicoNicoMode')"><label
                             for="stream-form-niconico-mode">{{ $t("ui.stream_form_niconico_mode") }}</label>
-                    </div -->
+                    </div>
                     <div v-if="streamMode != 'video'">
                         <div class='popup-item'>
                             <button v-if="!displayAdvancedStreamSettings"

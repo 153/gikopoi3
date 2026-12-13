@@ -34,6 +34,7 @@ export default
         button_logout: "登出",
         volume: "音量：",
         enable_compression: "增強：",
+        gain: "增益：",
         sound_effect: "提示音",
         tts_volume: "TTS",
         label_move: "移動",
@@ -80,6 +81,7 @@ export default
         // stream_form_visible_to_all_room : "",
         // stream_form_visible_only_to_specific_users: "",
         // stream_form_vtuber_mode: "",
+        stream_form_niconico_mode: "Niconico模式",
 
         // device_selection_title: "",
         // device_selection_audio_devices: "",

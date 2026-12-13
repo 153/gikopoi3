@@ -107,6 +107,39 @@ const i18n = new VueI18n({
     messages,
 });
 
+// -/+ buttons with a reset button showing the current value (ported from gikopoi2's numeric-value-control.vue)
+Vue.component("numeric-value-control", {
+    props: {
+        min: { type: Number, default: 0 },
+        max: { type: Number, default: 100 },
+        // initialValue is the value that will be set when the component is created
+        initialValue: { type: Number, default: 0 },
+        // default is the value that will be set when the reset button is clicked
+        default: { type: Number, default: 0 },
+    },
+    data: function() {
+        return { count: this.initialValue }
+    },
+    methods: {
+        emitValueChanged: function() { this.$emit("value-changed", this.count) },
+        increment: function() {
+            if (this.count < this.max) { this.count++; this.emitValueChanged() }
+        },
+        decrement: function() {
+            if (this.count > this.min) { this.count--; this.emitValueChanged() }
+        },
+        reset: function() {
+            this.count = this.default
+            this.emitValueChanged()
+        },
+    },
+    template: `<div class="numeric-value-control">
+        <button type="button" v-on:click="decrement" :class="{ disabled: count <= min, decrement: true }"></button>
+        <button type="button" v-on:click="increment" :class="{ disabled: count >= max, increment: true }"></button>
+        <button type="button" class="value" v-on:click="reset">{{ count }}</button>
+    </div>`,
+})
+
 window.vueApp = new Vue({
     i18n,
     el: "#vue-app",
@@ -217,7 +250,7 @@ window.vueApp = new Vue({
         streamTarget: "all_room",
         allowedListenerIDs: new Set(),
         streamIsVtuberMode: false,
-	isNicoNicoMode: false,
+        isNicoNicoMode: localStorage.getItem("isNicoNicoMode") == "true",
 
         // Device selection popup
         isDeviceSelectionOpen: false,
@@ -1089,6 +1122,18 @@ window.vueApp = new Vue({
 
             if (isIgnored) return;
 
+            // write message to niconico style streams (if any). This must happen before the
+            // notification code below, which returns early in most cases.
+            const niconicoMessageContainers = document.getElementsByClassName("nico-nico-messages-container")
+            for (let i = 0; i < niconicoMessageContainers.length; i++)
+                this.addNiconicoMessageToVideoContainer(niconicoMessageContainers[i], plainMsg, user.id)
+            Object.values(this.detachedStreamTabs).forEach(tab =>
+            {
+                if (!tab || tab.closed || !tab.document) return
+                const container = tab.document.getElementsByClassName("nico-nico-messages-container")[0]
+                this.addNiconicoMessageToVideoContainer(container, plainMsg, user.id)
+            })
+
             if (this.soundEffectVolume > 0)
             {
                 if (this.mentionSoundFunction &&
@@ -1118,23 +1163,14 @@ window.vueApp = new Vue({
                         icon: "characters/" + character.characterName + "/front-standing." + character.format
                     })
             }
-	    // write message to niconico style streams (if any)
-	    const niconicoMessageContainers = document.getElementsByClassName("nico-nico-messages-container")
-	    for (let i = 0; i < niconicoMessageContainers.length; i++)
-		this.addNiconicoMessageToVideoContainer(niconicoMessageContainers[i], plainMsg)
-	    Object.values(this.detachedStreamTabs).forEach(tab =>
-	{
-	  if (!tab) return
-	  const container = tab.document.getElementsByClassName("nico-nico-messages-container")[0]
-	  this.addNiconicoMessageToVideoContainer(container, plainMsg, user.id)
-	  })
         },
 
-	addNiconicoMessageToVideoContainer: function(videoContainer, messageText, userID)
-	{
-	    if (!videoContainer) return;
+        addNiconicoMessageToVideoContainer: function(videoContainer, messageText, userID)
+        {
+            if (!videoContainer || !messageText) return;
+            userID = userID || ""
 
-	    const span = document.createElement("span")
+            const span = videoContainer.ownerDocument.createElement("span")
 	    span.textContent = messageText
 
 	    // Calculate the vertical position as a crude "hash" of the userid and text of the message,
@@ -1145,11 +1181,15 @@ window.vueApp = new Vue({
 			 .reduce((sum, val) => sum + val) % 256) / 256
 	    span.style.top = top * 80 + 2 + "%"
 
-	    videoContainer.appendChild(span)
-	    setTimeout(() => {
-		videoContainer.removeChild(span)
-	    }, 5200)
-	},
+            videoContainer.appendChild(span)
+            setTimeout(() => {
+                span.remove()
+            }, 5200)
+        },
+        adjustNiconicoMessagesFontSize: function()
+        {
+            adjustNiconicoMessagesFontSize()
+        },
 	
         toDisplayName: function (name)
         {
@@ -2513,7 +2553,10 @@ window.vueApp = new Vue({
                         this.takeStream(slotId);
                 }
 
-                $( "#video-container-" + slotId ).resizable({aspectRatio: true})
+                $( "#video-container-" + slotId ).resizable({
+                    aspectRatio: true,
+                    resize: adjustNiconicoMessagesFontSize
+                })
 
                 if (this.slotVolume[slotId] === undefined)
                     this.slotVolume[slotId] = 1
@@ -2877,12 +2920,15 @@ window.vueApp = new Vue({
                         const stream = event.streams[0]
                         videoElement.srcObject = stream;
                         
-                        $( "#video-container-" + streamSlotId ).resizable({aspectRatio: true})
+                        $( "#video-container-" + streamSlotId ).resizable({
+                            aspectRatio: true,
+                            resize: adjustNiconicoMessagesFontSize
+                        })
 
                         if (this.inboundAudioProcessors[streamSlotId])
                         {
                             await this.inboundAudioProcessors[streamSlotId].dispose()
-                            delete this.inboundAudioProcessors[streamSlotId]
+                            this.$delete(this.inboundAudioProcessors, streamSlotId)
                         }
 
                         if (this.streams[streamSlotId].withSound)
@@ -2890,7 +2936,7 @@ window.vueApp = new Vue({
                             // Disable sound from the video element so that we let sound be handled
                             // only by the AudioProcessor
                             videoElement.volume = 0
-                            this.inboundAudioProcessors[streamSlotId] = new AudioProcessor(stream, this.slotVolume[streamSlotId], true, (level) => {
+                            const inboundAudioProcessor = new AudioProcessor(stream, this.slotVolume[streamSlotId], true, (level) => {
                                 const vuMeterBarPrimary = document.getElementById("vu-meter-bar-primary-" + streamSlotId)
                                 const vuMeterBarSecondary = document.getElementById("vu-meter-bar-secondary-" + streamSlotId)
         
@@ -2902,6 +2948,8 @@ window.vueApp = new Vue({
                                 else
                                     setTimeout(() => Vue.set(this.streams[streamSlotId], "isJumping", false), 100)
                             })
+                            // $set so that the boost checkbox and gain buttons (which depend on this object) get rendered
+                            this.$set(this.inboundAudioProcessors, streamSlotId, inboundAudioProcessor)
                         }
                     }
                     catch (exc)
@@ -2931,7 +2979,7 @@ window.vueApp = new Vue({
             if (this.inboundAudioProcessors[streamSlotId])
             {
                 await this.inboundAudioProcessors[streamSlotId].dispose()
-                delete this.inboundAudioProcessors[streamSlotId]
+                this.$delete(this.inboundAudioProcessors, streamSlotId)
             }
         },
         wantToDropStream: async function (streamSlotId)
@@ -3389,7 +3437,13 @@ window.vueApp = new Vue({
         },
         onCompressionChanged: function(streamSlotID)
         {
-            this.inboundAudioProcessors[streamSlotID].onCompressionChanged()
+            if (this.inboundAudioProcessors[streamSlotID])
+                this.inboundAudioProcessors[streamSlotID].onCompressionChanged()
+        },
+        onGainChanged: function(streamSlotID, gain)
+        {
+            if (this.inboundAudioProcessors[streamSlotID])
+                this.inboundAudioProcessors[streamSlotID].setGain(gain)
         },
         onPanChanged: function(streamSlotID, event)
         {
@@ -3542,9 +3596,12 @@ const debouncedLogSoundVolume = debounceWithDelayedExecution((myUserID, volume) 
 function adjustNiconicoMessagesFontSize()
 {
     const videoElements = document.getElementsByClassName("video-being-played")
-	  for (const videoElement of videoElements)
+    for (const videoElement of videoElements)
     {
-	const width = (videoElement.videoWidth / videoElement.videoHeight) * videoElement.clientHeight
+        if (!videoElement.videoHeight || !videoElement.clientHeight) continue
+        const width = Math.min(
+            (videoElement.videoWidth / videoElement.videoHeight) * videoElement.clientHeight,
+            videoElement.clientWidth)
 	const fontsize = Math.round(width / 15)
 	const niconicoMessagesContainer = videoElement.parentElement.getElementsByClassName("nico-nico-messages-container")[0]
 	if (niconicoMessagesContainer)

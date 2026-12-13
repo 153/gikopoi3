@@ -786,7 +786,7 @@ io.on("connection", function (socket: Socket)
             stream.isVisibleOnlyToSpecificUsers = isVisibleOnlyToSpecificUsers
             stream.publisher = { user: user, janusHandle: null };
             stream.streamIsVtuberMode = streamIsVtuberMode
-	    stream.isNicoNicoMode = false
+            stream.isNicoNicoMode = !!isNicoNicoMode && !!withVideo
 
             setTimeout(async () =>
             {

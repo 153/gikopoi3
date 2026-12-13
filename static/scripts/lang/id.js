@@ -37,6 +37,7 @@ export default
         button_logout: "Keluar",
         volume: "Volume: ",
         enable_compression: "Tingkatkan: ",
+        gain: "Penguatan: ",
         sound_effect: "Volume",
         tts_volume: "TTS Vol.",
         label_move: "Pindah",
@@ -85,7 +86,7 @@ export default
         stream_form_visible_to_all_room : "Semua orang di ruangan ini",
         stream_form_visible_only_to_specific_users: "Hanya beberapa orang",
         stream_form_vtuber_mode: "Mode VTuber",
-        // stream_form_niconico_mode: "",
+        stream_form_niconico_mode: "Mode Niconico",
 
         device_selection_title: "Silakan pilih perangkat",
         device_selection_audio_devices: "Pilih perangkat audio",

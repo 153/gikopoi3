@@ -111,9 +111,11 @@ export class AudioProcessor
     {
         this.stream = stream
         this.isInbound = isInbound
-        this.isBoostEnabled = false
-	this.volume = 0
-	this.isMute = false
+        this.isBoostEnabled = false // set by v-model
+        this.volume = 0
+        // Extra gain on top of the volume slider, set with the +/- buttons. Each step adds 25%.
+        this.gainValue = 0
+        this.isMute = false
 
         this.vuMeterCallback = vuMeterCallback
 
@@ -133,7 +135,7 @@ export class AudioProcessor
         if (this.context.createStereoPanner)
         {
             this.pan = this.context.createStereoPanner();
-            this.pan.value = 0;
+            this.pan.pan.value = 0;
         }
         else
         {
@@ -208,24 +210,43 @@ export class AudioProcessor
 	this.pan.connect(this.destination)
     }
 
-    setVolume(volume)
+    updateGainNodeGain()
     {
-        this.volume = volume
+        if (this.isMute)
+        {
+            this.gain.gain.value = 0
+            return
+        }
+
+        const adjustedGain = this.gainValue * 0.25
 
         this.gain.gain.value = this.isBoostEnabled
-            ? volume * maxGain
-            : volume
+            ? this.volume * maxGain + adjustedGain
+            : this.volume + adjustedGain
+    }
+
+    setVolume(volume)
+    {
+        // Coerce "volume" to number, since it's often read from an <input> or from the local storage
+        this.volume = +volume
+        this.updateGainNodeGain()
+    }
+
+    setGain(gain)
+    {
+        this.gainValue = +gain
+        this.updateGainNodeGain()
     }
 
     mute()
     {
-	this.gain.gain.value = 0
-	this.isMute = true
+        this.isMute = true
+        this.updateGainNodeGain()
     }
     unmute()
     {
-	this.gain.gain.value = this.volume
-	this.isMute = false
+        this.isMute = false
+        this.updateGainNodeGain()
     }
     
     setPan(value)
@@ -238,6 +259,7 @@ export class AudioProcessor
     onCompressionChanged()
     {
         this.connectNodes()
+        this.updateGainNodeGain()
     }
 }
 

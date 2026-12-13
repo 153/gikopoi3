@@ -34,6 +34,7 @@ export default
         button_logout: "Logout",
         volume: "Volume: ",
         enable_compression: "Boost: ",
+        gain: "Guadagno: ",
         sound_effect: "Volume",
         tts_volume: "Vol. TTS",
         label_move: "Muovi",
@@ -84,6 +85,7 @@ export default
         stream_form_camera_facing_user: "Anteriore",
         stream_form_camera_facing_environment: "Posteriore",
         stream_form_vtuber_mode: "Modalità VTuber",
+        stream_form_niconico_mode: "Modalità Niconico",
 
         // device_selection_title: "",
         // device_selection_audio_devices: "",

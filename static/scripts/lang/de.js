@@ -34,6 +34,7 @@ export default
         button_logout: "Logout",
         volume: "Lautstärke: ",
         enable_compression: "Verstärken: ",
+        gain: "Verstärkung: ",
         sound_effect: "Lauts.",
         tts_volume: "TTS Ls.",
         label_move: "Bewegen",
@@ -80,6 +81,7 @@ export default
         stream_form_visible_to_all_room : "Alle Benutzer im Raum",
         stream_form_visible_only_to_specific_users: "Nur bestimmte Benutzer",
         stream_form_vtuber_mode: "VTuber-Modus",
+        stream_form_niconico_mode: "Niconico-Modus",
         
         device_selection_title: "Geräteauswahl",
         device_selection_audio_devices: "Audiogeräte",

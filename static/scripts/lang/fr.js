@@ -36,6 +36,7 @@ export default
         button_logout: "Déconnexion",
         volume: "Volume: ",
         enable_compression: "Boost: ",
+        gain: "Gain : ",
         sound_effect: "Volume",
         tts_volume: "Vol. synth. voc.",
         label_move: "Déplacement",
@@ -84,6 +85,7 @@ export default
         stream_form_visible_to_all_room : "Tous les utilisateurs de la salle",
         stream_form_visible_only_to_specific_users: "Utilisateurs spécifiques",
         stream_form_vtuber_mode: "Mode VTuber",
+        stream_form_niconico_mode: "Mode Niconico",
 
         device_selection_title: "Choisir appareil",
         device_selection_audio_devices: "Appareils audio",

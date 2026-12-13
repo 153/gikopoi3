@@ -34,6 +34,7 @@ export default
         button_logout: "Çıkış yap",
         volume: "Ses: ",
         enable_compression: "Boost: ",
+        gain: "Kazanç: ",
         sound_effect: "Ses",
         tts_volume: "SYS Sesi",
         label_move: "Yürü",
@@ -82,6 +83,7 @@ export default
         stream_form_visible_to_all_room : "Odadaki bütün kullanıcılar",
         stream_form_visible_only_to_specific_users: "Yalnızca belirli kullanıcılar",
         stream_form_vtuber_mode: "VTuber modu",
+        stream_form_niconico_mode: "NicoNico modu",
 
         device_selection_title: "Aygıt seç",
         device_selection_audio_devices: "Ses aygıtları",

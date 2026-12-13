@@ -34,6 +34,7 @@ export default
         button_logout: "Logga ut",
         volume: "Volym: ",
         enable_compression: "Förstärkning: ",
+        gain: "Öka: ",
         sound_effect: "Volym",
         tts_volume: "Talsyntesvolym.",
         label_move: "Gå",
@@ -80,6 +81,7 @@ export default
         stream_form_visible_to_all_room : "Alla användare i rummet",
         stream_form_visible_only_to_specific_users: "Enbart utvalda användare",
         stream_form_vtuber_mode: "VTubarläge",
+        stream_form_niconico_mode: "NicoNicoläge",
 
         device_selection_title: "Välj enhet",
         device_selection_audio_devices: "Ljudenheter",

@@ -1507,7 +1507,9 @@ app.get("/", async (req, res) =>
 
         try {
             const { statusCode: loginFooterStatusCode, body: loginFooterBody } = await got(
-                'https://play.gikopoi.com/login_footer.html')
+                'https://play.gikopoi.com/login_footer.html',
+                // Don't let a slow or unreachable footer host hang the whole page
+                { timeout: 3 * 1000, retry: 0 })
 
             // const loginFooterStatusCode = 200
             // const loginFooterBody = ""
@@ -1516,6 +1518,7 @@ app.get("/", async (req, res) =>
         }
         catch (e)
         {
+            data = data.replace("@LOGIN_FOOTER@", "")
             logException(e, null)
         }
 

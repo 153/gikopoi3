@@ -280,6 +280,8 @@ window.vueApp = new Vue({
         wantToStream: false,
         connectionLost: false,
         connectionRefused: false,
+        isRejoining: false,
+        lastRejoinTime: 0,
 
         pageRefreshRequired: false,
         passwordInputVisible: false,
@@ -390,6 +392,12 @@ window.vueApp = new Vue({
                 if (window.speechSynthesis)
                     speechSynthesis.speak(new SpeechSynthesisUtterance(""));
 
+                // Mobile browsers suspend background pages and drop their connection:
+                // playing silent audio keeps the page running. Like TTS above, audio
+                // can only be started during a user interaction, so do it right away.
+                if (window.keeper && SilentAudioKeeper.isNeeded())
+                    window.keeper.start();
+
                 ev.preventDefault();
                 this.isLoggingIn = true;
 
@@ -430,6 +438,7 @@ window.vueApp = new Vue({
                 await this.connectToServer(this.username);
 
                 this.registerKeybindings();
+                this.registerResumeHandlers();
 
                 this.isLoggingIn = false;
 
@@ -748,6 +757,59 @@ window.vueApp = new Vue({
 
             this.initializeSocket()
         },
+        // Log in again with the same name, character and room, replacing the
+        // socket of the session the server no longer knows about.
+        rejoin: async function()
+        {
+            if (this.isRejoining || this.appState != "stage") return;
+
+            // Don't loop if logging in again keeps getting refused
+            if (Date.now() - this.lastRejoinTime < 60 * 1000)
+            {
+                this.connectionRefused = true;
+                return;
+            }
+            this.isRejoining = true;
+            this.lastRejoinTime = Date.now();
+            this.connectionLost = true;
+            try
+            {
+                logToServer(new Date() + " " + this.myUserID + " Session expired, logging in again")
+                const oldSocket = this.socket;
+                oldSocket.off();
+                oldSocket.close();
+                await this.connectToServer();
+                this.connectionRefused = false;
+            }
+            catch (e)
+            {
+                console.error(e);
+                this.connectionRefused = true;
+            }
+            finally
+            {
+                this.isRejoining = false;
+            }
+        },
+        // When the user comes back to the page (switching back from another app or
+        // tab, the page being restored from the back/forward cache, the network
+        // coming back), reconnect at once instead of waiting for the next retry.
+        registerResumeHandlers: function()
+        {
+            const onResume = () =>
+            {
+                if (document.visibilityState != "visible" || this.appState != "stage") return;
+
+                if (window.keeper)
+                    window.keeper.ensurePlaying();
+
+                if (this.socket && !this.socket.connected && !this.isRejoining)
+                    this.socket.connect();
+            };
+            document.addEventListener("visibilitychange", onResume);
+            window.addEventListener("pageshow", onResume);
+            window.addEventListener("online", onResume);
+        },
         initializeSocket: function()
         {
             this.socket = io({
@@ -778,6 +840,12 @@ window.vueApp = new Vue({
             this.socket.on("reconnect", immanentizeConnection);
 
             this.socket.on('connect_error', (error) => {
+                // The server no longer knows our session: log in again
+                if (error && error.message == "server-cant-log-you-in")
+                {
+                    this.rejoin();
+                    return;
+                }
                 console.error(error)
                 logToServer(new Date() + " " + this.myUserID + " connect_error: " + error)
             });
@@ -792,7 +860,9 @@ window.vueApp = new Vue({
             });
             this.socket.on("server-cant-log-you-in", () =>
             {
-                this.connectionRefused = true;
+                // The server has forgotten this session (we were away too long,
+                // or it restarted without its saved state): log in again
+                this.rejoin();
             });
 
             this.socket.on("server-update-current-room-state", (dto) =>
@@ -3237,6 +3307,9 @@ window.vueApp = new Vue({
                     this.stopStreaming()
 
                 this.appState = "logout";
+
+                if (window.keeper)
+                    window.keeper.stop()
 
                 this.socket.close()
 

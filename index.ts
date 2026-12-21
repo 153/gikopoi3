@@ -20,7 +20,10 @@ const app: express.Application = express()
 const http = require('http').Server(app);
 const io = require("socket.io")(http, {
     pingInterval: 25 * 1000, // Heroku fails with "H15 Idle connection" if a socket is inactive for more than 55 seconds with
-    pingTimeout: 60 * 1000
+    // Phones pause pages in the background, so they can't answer pings for a while.
+    // Waiting longer before dropping them means switching apps for a couple of
+    // minutes doesn't make the user vanish from the room.
+    pingTimeout: 3 * 60 * 1000
 });
 const tripcode = require('tripcode');
 const enforce = require('express-sslify');
@@ -138,7 +141,7 @@ app.use(async function (req, res, next) {
 })
 
 // Reject websocket connections from bad IPs
-io.use(async (socket: Socket, next: () => void) => {
+io.use(async (socket: Socket, next: (err?: Error) => void) => {
 
     let user: Player | null = null
     try
@@ -162,10 +165,10 @@ io.use(async (socket: Socket, next: () => void) => {
         if (!user)
         {
             log.info("server-cant-log-you-in", privateUserId)
-            socket.emit("server-cant-log-you-in")
-            socket.disconnect(true)
-            return;
-            next()
+            // Messages emitted from a middleware never reach the client, because the
+            // connection isn't established yet: refuse it with an error instead,
+            // which the client receives as a connect_error with this message.
+            next(new Error("server-cant-log-you-in"))
             return
         }
 
@@ -1507,7 +1510,9 @@ app.get("/", async (req, res) =>
 
         try {
             const { statusCode: loginFooterStatusCode, body: loginFooterBody } = await got(
-                'https://play.gikopoi.com/login_footer.html')
+                'https://play.gikopoi.com/login_footer.html',
+                // Don't let a slow or unreachable footer host hang the whole page
+                { timeout: 3 * 1000, retry: 0 })
 
             // const loginFooterStatusCode = 200
             // const loginFooterBody = ""
@@ -1516,6 +1521,7 @@ app.get("/", async (req, res) =>
         }
         catch (e)
         {
+            data = data.replace("@LOGIN_FOOTER@", "")
             logException(e, null)
         }
 

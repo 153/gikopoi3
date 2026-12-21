@@ -929,12 +929,9 @@
     <script src="/user.js"></script>
     <script src="/keeper.js"></script>
 <script>
-const keeper = new SilentAudioKeeper();
-
-    // Start immediately on page initialization
-    document.addEventListener('DOMContentLoaded', () => {
-      keeper.autoStart();
-    });
+    // Started by main.js when the user logs in (on touch devices only) and
+    // stopped on logout, so it doesn't play while nobody is connected.
+    window.keeper = new SilentAudioKeeper();
 </script>    
 <script src="scripts/snow.js"></script>
 </body>

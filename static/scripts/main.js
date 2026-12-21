@@ -1,5 +1,5 @@
 //localStorage.debug = '*'; // socket.io debug
-let defaultroom = "warroom";
+let defaultroom = "admin_old";
 localStorage.removeItem("debug");
 
 import { characters, loadCharacters } from "./character.js";

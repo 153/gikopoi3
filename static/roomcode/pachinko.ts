@@ -72,7 +72,7 @@ export const PachinkoRoom: Room = {
     ],
     doors: {
         spawn: {x: 7, y: 8, direction: "down", target: null},
-        teleport: {x: 10, y: 4, direction: "left", target: {roomId: "room_id", doorId: "door_id"}}
+        teleport: {x: 10, y: 4, direction: "left", target: null}
     },
     forbiddenMovements: []
     };

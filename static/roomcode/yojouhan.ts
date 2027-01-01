@@ -33,7 +33,7 @@ export const YojouhanRoom: DynamicRoom = {
                ],
                forbiddenMovements: [],
                doors: {
-               door: {x:5, y:5, direction: "down", target: {roomId: "bar_giko_square", doorId: "left"}}
+               door: {x:5, y:5, direction: "down", target: {roomId: "bar_giko_square_v2", doorId: "yojouhan"}}
                },
                streamSlotCount: 4,
           }
@@ -54,6 +54,7 @@ export const YojouhanRoom: DynamicRoom = {
         {x: 4, y: 0},
         {x: 4, y: 3},
         {x: 3, y: 3},
+        {x: 2, y: 1},
         {x: 2, y: 2},
         {x: 2, y: 3},
         ])}
@@ -69,6 +70,9 @@ export const YojouhanRoom: DynamicRoom = {
         {x: 2, y: 3},
         {x: 3, y: 3},
         {x: 4, y: 3},
+        ])
+        room.blocked = room.blocked.concat([
+        {x: 4, y: 5}, // fan
         ])
         }
         return room

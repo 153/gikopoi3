@@ -62,7 +62,7 @@ export const TaiikukanRoom: Room = {
             stage_right_bottom: { x: 25, y: 10, direction: "down", target: { roomId: "taiikukan", doorId: "stage_right_top" } },
 
             balcony_bottom: { x: 8, y: 6, direction: "down", target: { roomId: "taiikukan", doorId: "balcony_top" } },
-            balcony_top: { x: 3, y: 14, direction: "left", target: { roomId: "taiikukan", doorId: "balcony_bottom" } },
+            balcony_top: { x: 4, y: 14, direction: "left", target: { roomId: "taiikukan", doorId: "balcony_bottom" } },
 
             booth_outside: { x: 27, y: 10, direction: "down", target: { roomId: "taiikukan", doorId: "booth_inside" } },
             booth_inside: { x: 27, y: 12, direction: "right", target: { roomId: "taiikukan", doorId: "booth_outside" } },

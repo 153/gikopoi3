@@ -16,6 +16,8 @@ export const BasementRoom: Room = {
             { x:  3, y:  2, offset: { x:  253, y:   68 }, url: "light_vert.svg" },
             { x:  6, y:  2, offset: { x:  373, y:  128 }, url: "light_vert.svg" },
             { x:  9, y:  2, offset: { x:  493, y:  188 }, url: "light_vert.svg" },
+
+            { x:  9, y:  2, offset: { x:  420, y:  347 }, url: "../arrow-right.svg" }, // to the war room
         ],
         sit: [],
         blocked: [
@@ -32,6 +34,7 @@ export const BasementRoom: Room = {
             up_right_2: { x: 9, y: 3, direction: "down", target: { roomId: "admin_st", doorId: "manhole_right" } },
             down_left: { x: 1, y: 0, direction: "up", target: { roomId: "school_st", doorId: "manhole" } },
             down_right: { x: 8, y: 0, direction: "up", target: { roomId: "cafe_st", doorId: "manhole" } },
+            warroom: { x: 9, y: 1, direction: "left", target: { roomId: "warroom", doorId: "spawn" } },
 	    gikopoi: {x: 5, y: 1, direction: "down", target: null}
         },
         streamSlotCount: 3,

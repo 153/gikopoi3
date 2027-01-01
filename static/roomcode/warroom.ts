@@ -56,11 +56,12 @@ export const WarroomRoom: Room = {
             {x: 10, y: 10}
     ],
     objects: [
-        {x: 6, y: 5, offset: {x: 125, y: 311}, url: "target1.svg", scale: 1}
+        {x: 6, y: 5, offset: {x: 125, y: 311}, url: "target1.svg", scale: 1},
+            {x: 2, y: 13, offset: {x: 582, y: 734}, url: "../arrow-up.svg"}
     ],
 
     doors: {
-        spawn: {x: 2, y: 12, direction: "down", target: null}
+        spawn: {x: 2, y: 12, direction: "down", target: {roomId: "basement", doorId: "warroom"}}
     },
     forbiddenMovements: []
     };

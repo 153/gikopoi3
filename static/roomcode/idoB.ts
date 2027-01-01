@@ -10,7 +10,6 @@ export const IdoBRoom: Room = {
         spawnPoint: "left",
         backgroundImageUrl: "rooms/idoB/background.svg",
         objects: [
-            { x:  8, y: -1, offset: { x:   39, y:  204 }, url: "plants.svg" },
             { x:  3, y:  4, offset: { x:  237, y:  159 }, url: "well.svg" },
 
             { x:  2, y:  2, offset: { x:  197, y:  221 }, url: "chair_vert.svg" },

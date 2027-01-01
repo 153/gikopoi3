@@ -10,6 +10,8 @@ export const GammonRoom: Room = {
 	spawnPoint: "spawn",
 	backgroundImageUrl: "rooms/gammon/background.svg",
 	objects: [
+		{ x: 4, y: 1, offset: { x: 222, y: 573 }, url: "../bar_giko_square/arrow-down.svg" }, // exit
+	
 	{x: 0, y: 4, scale: 1, offset: { x: 252, y: 222}, url: 'beer.png'},
 	],
 	sit: [],
@@ -28,7 +30,7 @@ export const GammonRoom: Room = {
 	],
 	forbiddenMovements: [],
 	doors: {
-	    spawn: {x: 4, y: 0, direction: "right", target: {roomId: "hell", doorId: "spawn",},},
+	    spawn: {x: 4, y: 0, direction: "right", target: {roomId: "hell", doorId: "gammon",},},
 	    bar: {x: 7, y: 13, direction: "left", target: {roomId: "gammon", doorId: "beer"},},
 	    beer: {x: 0, y: 5, direction: "right", target: null},
 	    },

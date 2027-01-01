@@ -21,6 +21,11 @@ export const BarGikoSquareV2Room: Room = {
         { x: 19, y:  14, offset: { x:  1149, y:  491 }, url: "street_light_left.svg" },
         { x: 14, y: 22, offset: { x: 1270, y:  226 }, url: "street_light_left.svg" },
         { x:  14, y:  9, offset: { x:  750, y:  491 }, url: "street_light_right.svg" },
+        // arrows for koban, karaoke_box and yojouhan
+        { x:  4, y: 13, offset: { x:  459, y:  450 }, url: "../arrow-left.svg" },
+        { x: 19, y: 21, offset: { x: 1379, y:  590 }, url: "../arrow-right.svg" },
+        { x: 19, y: 10, offset: { x:  939, y:  810 }, url: "../arrow-right.svg" },
+        { x: 23, y: 15, offset: { x: 1299, y:  790 }, url: "../arrow-right.svg" }, // to the original plaza
     ],
     sit: [
         { x:  6, y: 22 },
@@ -154,6 +159,10 @@ export const BarGikoSquareV2Room: Room = {
         very_left: {x: 0, y: 8, direction: "right", target: { roomId: "kyougijou", doorId: "door"} },
         mall_left_top: {x: 11, y: 0, direction: "down", target: { roomId: "vapor_mall", doorId: "right_top"} },
         mall_left_bottom: {x: 12, y: 0, direction: "down", target: { roomId: "vapor_mall", doorId: "right_bottom"} },
+        koban: { x: 4, y: 12, direction: "right", target: { roomId: "koban", doorId: "door" } },
+        karaoke_box: { x: 19, y: 20, direction: "left", target: { roomId: "karaoke_box", doorId: "door" } },
+        yojouhan: { x: 19, y: 9, direction: "up", target: { roomId: "yojouhan", doorId: "door" } },
+        old_plaza: { x: 23, y: 14, direction: "left", target: { roomId: "bar_giko_square", doorId: "agora_plaza" } },
     },
     streamSlotCount: 0,
 };

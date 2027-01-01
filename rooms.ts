@@ -68,6 +68,7 @@ import { YaneuraRoom } from "./static/roomcode/yaneura";
 import { MonachatRoom } from "./static/roomcode/monachat";
 import { YojouhanRoom } from "./static/roomcode/yojouhan";
 import { YaneRoom } from "./static/roomcode/yane";
+import { MatsuriRoom } from "./static/roomcode/matsuri";
 
 export const rooms: { [roomId: string]: Room } = {
     "bar": BarRoom,
@@ -140,6 +141,7 @@ export const dynamicRooms: DynamicRoom[] = [
     MonachatRoom,
     YojouhanRoom,
     YaneRoom,
+    MatsuriRoom,
 ];
 
 const currentAnnualEvents = getCurrentAnnualEvents();

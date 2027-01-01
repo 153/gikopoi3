@@ -36,13 +36,14 @@ export const kobanRoom: Room = {
     .concat(coordRange({ x: 2, y: 1 }, { x: 5, y: 1 })), // Desk and furniture,
   forbiddenMovements: [
     { xFrom: 4, yFrom: 3, xTo: 3, yTo: 3 },
+    { xFrom: 3, yFrom: 3, xTo: 4, yTo: 3 },
   ],
   doors: {
     door: {
       x: 5,
       y: 0,
       direction: "left",
-      target: { roomId: "bar_giko_square", doorId: "koban" },
+      target: { roomId: "bar_giko_square_v2", doorId: "koban" },
     },
   },
   streamSlotCount: 2,

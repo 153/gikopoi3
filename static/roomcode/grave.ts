@@ -9,7 +9,9 @@ export const GraveRoom: Room = {
         originCoordinates: { x: -1, y: 323 },
         spawnPoint: "spawn",
         backgroundImageUrl: "rooms/grave/background.png",
-        objects: [],
+        objects: [
+            { x: 9, y: 3, offset: { x: 459, y: 433 }, url: "../arrow-right.svg" }, // to the gym
+        ],
         sit: [],
         blocked: [
             { x:  0, y:  4},
@@ -27,6 +29,7 @@ export const GraveRoom: Room = {
         forbiddenMovements: [],
         doors: {
             spawn: { x: 4, y: 0, direction: "down", target: { roomId: "hell", doorId: "spawn"} },
+            gym: { x: 9, y: 2, direction: "left", target: { roomId: "gym", doorId: "bottom"} },
          },
         streamSlotCount: 2,
     };

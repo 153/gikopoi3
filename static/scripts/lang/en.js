@@ -240,6 +240,7 @@ export default
 	taiikukan: "School Gym",
 	karaoke_box: "Karaoke Room",
 	koban: "Koban Station",
+	matsuri: "Matsuri",
 	yane: "Rooftop",	
 	gym: "Gym",
 	hell: "Hell",

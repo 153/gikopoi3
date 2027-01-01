@@ -9,7 +9,9 @@ export const GymRoom: Room = {
 	originCoordinates: {x: 10, y: 410 },
 	spawnPoint: "bottom",
 	backgroundImageUrl: "rooms/gym/gym2.png",
-	objects: [],
+	objects: [
+		{ x: 0, y: 1, offset: { x: 30, y: 380 }, url: "../bar_giko_square/arrow-down.svg" }, // exit
+	],
 	sit: [
     { x: 0, y: 0},
 		{ x: 0, y: 1},
@@ -60,7 +62,7 @@ export const GymRoom: Room = {
      ],
      forbiddenMovements: [],
      doors: {
-       bottom: { x: 0, y: 0, direction: "up", target: { roomId: "grave", doorId: "spawn"} },
+       bottom: { x: 0, y: 0, direction: "up", target: { roomId: "grave", doorId: "gym"} },
        moon: { x: 6, y: 13, direction: "up", target: {roomId: "gym", doorId: "moon"}},
        warp: { x: 10, y: 15, direction: "up", target: {roomId: "gym", doorId: "moon"}},
      },

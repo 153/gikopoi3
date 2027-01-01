@@ -48,7 +48,7 @@ export const KaraokeBoxRoom: Room = {
             // { xFrom: 4, yFrom: 4, xTo: 5, yTo: 4 },
         ],
         doors: {
-            door: { x: 0, y: 0, direction: "right", target: { roomId: "bar_giko_square", doorId: "up" } },
+            door: { x: 0, y: 0, direction: "right", target: { roomId: "bar_giko_square_v2", doorId: "karaoke_box" } },
         },
         streamSlotCount: 5,
     };

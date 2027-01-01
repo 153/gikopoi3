@@ -1123,6 +1123,25 @@
                             ctx.fill(); 
                         }
                         
+                        // Doors hide their tile's color, so show a sit or blocked tile as a smaller diamond inside
+                        if (shouldRenderDoorHighlight && !isObjectAnchor && !isObjectTile && placedTiles[y][x]) {
+                            const middleX = screenPos.x + TILE_WIDTH / 2;
+                            ctx.beginPath();
+                            ctx.moveTo(middleX - TILE_WIDTH / 4, screenPos.y);
+                            ctx.lineTo(middleX, screenPos.y + TILE_HEIGHT / 4);
+                            ctx.lineTo(middleX + TILE_WIDTH / 4, screenPos.y);
+                            ctx.lineTo(middleX, screenPos.y - TILE_HEIGHT / 4);
+                            ctx.closePath();
+                            ctx.fillStyle = placedTiles[y][x] === 1 ? 'rgba(255, 235, 59, 0.6)' : 'rgba(255, 51, 51, 0.6)';
+                            ctx.fill();
+                            ctx.beginPath();
+                            ctx.moveTo(screenPos.x, screenPos.y);
+                            ctx.lineTo(middleX, screenPos.y + TILE_HEIGHT / 2);
+                            ctx.lineTo(screenPos.x + TILE_WIDTH, screenPos.y);
+                            ctx.lineTo(middleX, screenPos.y - TILE_HEIGHT / 2);
+                            ctx.closePath();
+                        }
+
                         ctx.strokeStyle = strokeStyle; 
                         ctx.lineWidth = 2.5; 
                         ctx.stroke();
@@ -1188,7 +1207,7 @@
                     isPainting = true;
                     lastPaintPoint = screenToGridExact(mouseX, mouseY);
                     paintTiles(lastPaintPoint, lastPaintPoint);
-                } else if (!mapDoors.some(d => d.x === tile.x && d.y === tile.y)) {
+                } else {
                     placedTiles[tile.y][tile.x] = (placedTiles[tile.y][tile.x] + 1) % 3;
                     draw();
                     updateJSONOutput();
@@ -1301,7 +1320,6 @@
 
         window.addEventListener('mouseup', () => {
             if (isDragging && hasDragMoved && movingPlace) {
-                if (activeId.startsWith('door-')) placedTiles[movingPlace.y][movingPlace.x] = 0; // doors stand on walkable tiles
                 draw();
                 updateJSONOutput();
             }
@@ -2533,7 +2551,7 @@
             for (let i = 0; i <= steps; i++) {
                 const x = Math.floor(from.x + (to.x - from.x) * i / steps);
                 const y = Math.floor(from.y + (to.y - from.y) * i / steps);
-                if (!isInGrid(x, y) || placedTiles[y][x] === value || mapDoors.some(d => d.x === x && d.y === y)) continue;
+                if (!isInGrid(x, y) || placedTiles[y][x] === value) continue;
                 placedTiles[y][x] = value;
                 hasChanged = true;
             }
@@ -2781,9 +2799,12 @@
                 if (count > 1) addProblem(`${count} doors are named "${name}". The game would only keep one of them.`, { id: `door-${mapDoors.filter(d => nameOf(d) === name).pop().id}` });
             });
 
-            const checkPlace = (label, { x, y }, id) => {
-                if (!isInGrid(x, y)) addProblem(`${label} at (${x}, ${y}) is outside the grid.`, { id });
-                else if (placedTiles[y][x] === 2) addProblem(`${label} at (${x}, ${y}) is on a blocked tile.`, { id });
+            // A door that leads nowhere is only arrived on, so an unavailable spot can be deliberate
+            const checkPlace = (label, { x, y, isNullTarget }, id) => {
+                const add = isNullTarget ? addNote : addProblem;
+                const ending = isNullTarget ? " Fine if that's intended." : "";
+                if (!isInGrid(x, y)) add(`${label} at (${x}, ${y}) is outside the grid.${ending}`, { id });
+                else if (placedTiles[y][x] === 2) add(`${label} at (${x}, ${y}) is on a blocked tile.${ending}`, { id });
                 else return true;
                 return false;
             };

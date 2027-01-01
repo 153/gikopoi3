@@ -20,6 +20,7 @@ export const MatsuriRoom: DynamicRoom = {
       spawnPoint: "spawn",
       objectRenderSortMethod: "diagonal_scan",
       backgroundImageUrl: `rooms/matsuri/background_${variation}.svg`,
+      isBackgroundImageOffsetEdge: true, // keep the camera inside the artwork
       objects: [
         {
           x: 18,

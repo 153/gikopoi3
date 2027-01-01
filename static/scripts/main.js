@@ -865,8 +865,11 @@ window.vueApp = new Vue({
                 this.rejoin();
             });
 
-            this.socket.on("server-update-current-room-state", (dto) =>
+            this.socket.on("server-update-current-room-state", async (dto) =>
             {
+                // Moved by the server (e.g. by an admin) rather than by changeRoom()
+                if (!this.requestedRoomChange && dto.currentRoom.id != this.currentRoom.id)
+                    await this.stopAllStreams();
                 this.updateRoomState(dto);
             });
 
@@ -2074,7 +2077,7 @@ window.vueApp = new Vue({
 
             this.changeRoom(roomId, doorId);
         },
-        changeRoom: async function (targetRoomId, targetDoorId)
+        stopAllStreams: async function ()
         {
             if (this.mediaStream) this.stopStreaming();
             for (let i = 0; i < this.takenStreams.length; i++)
@@ -2083,6 +2086,10 @@ window.vueApp = new Vue({
                 // when going to a new room, all streams must be off by default
                 this.takenStreams[i] = false
             }
+        },
+        changeRoom: async function (targetRoomId, targetDoorId)
+        {
+            await this.stopAllStreams();
 
             if (window.speechSynthesis)
                 speechSynthesis.cancel();

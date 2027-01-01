@@ -232,6 +232,47 @@ io.on("connection", function (socket: Socket)
             "server-user-joined-room", toPlayerDto(user));
     }
 
+    // Moves this user to a door of another room (by default, the room's spawn point).
+    // Returns false, leaving the user where they are, if the room or door doesn't exist.
+    const changeRoom = async (targetRoomId: string, targetDoorId?: string): Promise<boolean> =>
+    {
+        if (!rooms.hasOwnProperty(targetRoomId)) return false
+
+        const targetRoom = rooms[targetRoomId]
+        const doorId = targetDoorId || targetRoom.spawnPoint
+
+        if (!targetRoom.doors.hasOwnProperty(doorId))
+        {
+            log.error(user.id, "Could not find door " + doorId + " in room " + targetRoomId);
+            return false
+        }
+
+        await clearStream(user)
+        await clearRoomListener(user)
+        stopChessGame(roomStates, user)
+        userRoomEmit(user, user.areaId, user.roomId,
+            "server-user-left-room", user.id)
+        socket.leave(user.areaId + user.roomId)
+
+        const door = targetRoom.doors[doorId]
+
+        currentRoom = targetRoom
+        user.position = { x: door.x, y: door.y }
+        if (door.direction !== null) user.direction = door.direction
+        user.roomId = targetRoomId
+        setUserAsActive(user)
+        user.lastRoomMessage = "";
+
+        sendCurrentRoomState()
+
+        socket.join(user.areaId + targetRoomId)
+        sendNewUserInfo()
+        return true
+    }
+
+    // Lets the admin panel move this user
+    socket.data.changeRoom = changeRoom
+
     socket.on("disconnect", async function ()
     {
         try
@@ -1051,44 +1092,11 @@ io.on("connection", function (socket: Socket)
     {
         try
         {
-            let { targetRoomId, targetDoorId } = data
+            const { targetRoomId, targetDoorId } = data
 
             log.info("user-change-room", user.id, targetRoomId, targetDoorId)
 
-            // Validation
-            if (!rooms.hasOwnProperty(targetRoomId)) return;
-            if (targetDoorId && !rooms[targetRoomId].doors.hasOwnProperty(targetDoorId)) return;
-
-            currentRoom = rooms[targetRoomId]
-            
-            await clearStream(user)
-            await clearRoomListener(user)
-            stopChessGame(roomStates, user)
-            userRoomEmit(user, user.areaId, user.roomId,
-                "server-user-left-room", user.id)
-            socket.leave(user.areaId + user.roomId)
-
-            if (targetDoorId == undefined)
-                targetDoorId = rooms[targetRoomId].spawnPoint;
-
-            if (!(targetDoorId in rooms[targetRoomId].doors))
-            {
-                log.error(user.id, "Could not find door " + targetDoorId + " in room " + targetRoomId);
-                return;
-            }
-
-            const door = rooms[targetRoomId].doors[targetDoorId]
-
-            user.position = { x: door.x, y: door.y }
-            if (door.direction !== null) user.direction = door.direction
-            user.roomId = targetRoomId
-            setUserAsActive(user)
-            user.lastRoomMessage = "";
-
-            sendCurrentRoomState()
-
-            socket.join(user.areaId + targetRoomId)
-            sendNewUserInfo()
+            await changeRoom(targetRoomId, targetDoorId)
         }
         catch (e)
         {
@@ -1793,7 +1801,14 @@ app.post("/user-list", (req, res) => {
         const pwdInput = "<input type='hidden' name='pwd' value='" + pwd + "'>"
         const banButton = "<br/><input type='submit' name='banbutton' value='ban'><input type='submit' name='kickbutton' value='kick'>"
 
-        const output = "<form action='ban' method='post'>" + pwdInput + userList + banButton + "</form>"
+        const roomOptions = Object.keys(rooms)
+            .sort((a, b) => a.localeCompare(b))
+            .map(roomId => "<option value='" + roomId + "'>" + roomId + "</option>")
+            .join("")
+        const moveControls = "<br/><select name='targetroom'>" + roomOptions + "</select>"
+            + "<input type='submit' name='movebutton' value='move' formaction='move-user'>"
+
+        const output = "<form action='ban' method='post'>" + pwdInput + userList + banButton + moveControls + "</form>"
 
         res.set({
             'Content-Type': 'text/html; charset=utf-8',
@@ -1862,6 +1877,7 @@ app.post("/ban", async (req, res) => {
 	  .filter(x => x != "pwd")
 	  .filter(x => x != "banbutton")
 	  .filter(x=> x != "kickbutton")
+	  .filter(x => x != "targetroom")
 	  
         console.log(userIdsToBan)
         for (const id of userIdsToBan)
@@ -1876,6 +1892,52 @@ app.post("/ban", async (req, res) => {
 		}
         }
         res.end("done")
+    }
+    catch (exc)
+    {
+        logException(exc, null)
+        res.end("error")
+    }
+})
+
+app.post("/move-user", async (req, res) => {
+    try
+    {
+        const { pwd, targetroom, movebutton, ...selectedUsers } = req.body
+
+        if (pwd != settings.adminKey)
+        {
+            res.end("nope")
+            return
+        }
+
+        if (typeof targetroom !== "string" || !rooms.hasOwnProperty(targetroom))
+        {
+            res.end("unknown room")
+            return
+        }
+
+        let movedCount = 0
+        let skippedCount = 0
+        for (const id of Object.keys(selectedUsers))
+        {
+            const user = getUser(id)
+            const socket = user?.socketId ? io.sockets.sockets.get(user.socketId) : undefined
+
+            // Skip users who have disconnected or are already in the room
+            if (!user || !socket || user.roomId == targetroom)
+            {
+                skippedCount++
+                continue
+            }
+
+            log.info("MOVING " + user.id + " from " + user.roomId + " to " + targetroom)
+            if (await socket.data.changeRoom(targetroom))
+                movedCount++
+            else
+                skippedCount++
+        }
+        res.end("moved " + movedCount + ", skipped " + skippedCount)
     }
     catch (exc)
     {

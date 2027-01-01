@@ -184,6 +184,7 @@ export const characters = {
     roubon: new Character("roubon", "svg", false),
     yukata_shii: new Character("yukata_shii", "svg", false),
     omawari_giko: new Character("omawari_giko", "svg", false),
+    giko_block_miner: new Character("giko_block_miner", "svg", false),
 
     // begin gikopoi.com OC
     mitsugiko: new Character ("mitsugiko", "svg", false),    
